@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d0e11">
+<title>الفارس كارز | AL FARES CARS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #0d0e11;
+    --card: #16181d;
+    --card-light: #ffffff;
+    --gold: #d4af37;
+    --gold-dark: #b59224;
+    --text-light: #f5f5f7;
+    --text-dark: #141519;
+    --muted: #8e929b;
+    --border: #2a2d36;
+    --danger: #d93829;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* شاشة الدخول */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at top, #1f222a 0%, #0d0e11 75%);
+  }
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 30px 24px;
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .brand-mark {
+    font-size: 46px;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .login-card h1 {
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    color: #fff;
+    margin: 0 0 4px;
+  }
+  .login-card p {
+    color: var(--gold);
+    font-size: 14px;
+    margin: 0 0 24px;
+  }
+
+  /* الهيدر */
+  header {
+    background: #000;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand-header strong {
+    display: block;
+    color: var(--gold);
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .brand-header small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .ghost-btn {
+    background: transparent;
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  /* المحتوى الرئيسي */
+  main {
+    max-width: 650px;
+    margin: auto;
+    padding: 20px 16px 50px;
+  }
+  h2 {
+    font-size: 20px;
+    color: #fff;
+    margin: 6px 0 18px;
+  }
+
+  /* أزرار الرئيسية الأربعة */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 16px;
+    text-align: center;
+    color: #fff;
+    transition: transform 0.1s, border-color 0.2s;
+  }
+  .menu-card:active {
+    transform: scale(0.97);
+    border-color: var(--gold);
+  }
+  .menu-card .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--gold);
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .menu-card b {
+    display: block;
+    font-size: 16px;
+    color: #fff;
+  }
+
+  /* البطاقات والنماذج */
+  .panel, .record-card, .detail-card {
+    background: #fff;
+    color: var(--text-dark);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .login-card label {
+    display: block;
+    text-align: right;
+    font-size: 14px;
+    color: #ddd;
+    margin: 14px 0 6px;
+  }
+  .panel label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #222;
+    margin: 14px 0 6px;
+  }
+  input, textarea, select {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d4d7de;
+    border-radius: 12px;
+    background: #fff;
+    color: #111;
+    font-size: 15px;
+  }
+  .login-card input {
+    background: #0d0e11;
+    border-color: var(--border);
+    color: #fff;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+  }
+  .primary-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #000;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 18px;
+  }
+  .secondary-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 13px;
+    background: #16181d;
+    color: #fff;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+  .danger-btn {
+    width: 100%;
+    border: 1px solid #f2b8b5;
+    border-radius: 13px;
+    background: #fff1f0;
+    color: var(--danger);
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 10px;
+  }
+  .back-btn {
+    background: transparent;
+    border: 0;
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .upload-box {
+    border: 1.5px dashed #c5c9d2;
+    border-radius: 13px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    background: #fafafa;
+  }
+  .upload-box input {
+    border: 0;
+    padding: 8px 0 0;
+    background: transparent;
+    font-size: 13px;
+  }
+  .hint {
+    font-size: 13px;
+    color: #666;
+    margin-top: 12px;
+  }
+  .dark-hint {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px 0;
+  }
+  .error {
+    color: #ff6b6b;
+    font-size: 13px;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  .message {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+    text-align: center;
+    color: #157347;
+  }
+
+  /* قوائم العمليات */
+  .records-list {
+    display: grid;
+    gap: 10px;
+  }
+  .record-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+    width: 100%;
+    border: 0;
+    margin-bottom: 0;
+    padding: 16px;
+  }
+  .record-card b {
+    display: block;
+    font-size: 16px;
+    color: #111;
+  }
+  .record-card small {
+    display: block;
+    color: #666;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+  .badge-active { background: #fff3cd; color: #856404; }
+  .badge-completed { background: #d1e7dd; color: #0f5132; }
+  .record-card .arrow {
+    font-size: 22px;
+    color: var(--gold-dark);
+    font-weight: bold;
+  }
+
+  /* تفاصيل العملية */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .kv-item {
+    background: #f4f5f7;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  .kv-item small {
+    display: block;
+    color: #666;
+    font-size: 12px;
+  }
+  .kv-item b {
+    display: block;
+    font-size: 14px;
+    color: #111;
+    margin-top: 2px;
+    word-break: break-word;
+  }
+  .media-link {
+    display: block;
+    background: #f8f6f0;
+    border: 1px solid #e5d8b0;
+    color: #7c6010;
+    text-decoration: none;
+    padding: 11px 14px;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .search-bar {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-mark">♞</div>
+    <h1>AL FARES CARS</h1>
+    <p>الفارس كارز · إدارة التسليم والاستلام</p>
+    <form id="loginForm">
+      <label>اسم الموظف
+        <input id="staffNameInput" type="text" placeholder="اكتب اسمك هنا" autocomplete="username" required>
+      </label>
+      <label>كلمة المرور
+        <input id="passwordInput" type="password" placeholder="••••••" autocomplete="current-password" required>
+      </label>
+      <button class="primary-btn" type="submit" id="loginBtn">دخول</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </div>
+</div>
+
+<!-- التطبيق الرئيسي -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div class="brand-header">
+      <strong>AL FARES CARS</strong>
+      <small id="loggedUserLabel">الفارس كارز</small>
+    </div>
+    <button id="logoutBtn" class="ghost-btn">خروج</button>
+  </header>
+
+  <main>
+    <!-- 1. الصفحة الرئيسية (4 أزرار فقط) -->
+    <section id="homeScreen" class="screen">
+      <h2>الرئيسية</h2>
+      <div class="menu-grid">
+        <button class="menu-card" data-go="deliveryScreen">
+          <div class="icon">＋</div>
+          <b>عملية تسليم</b>
+        </button>
+        <button class="menu-card" data-go="receiptScreen">
+          <div class="icon">↩</div>
+          <b>عملية استلام</b>
+        </button>
+        <button class="menu-card" data-go="activeScreen">
+          <div class="icon">▤</div>
+          <b>العمليات الحالية</b>
+        </button>
+        <button class="menu-card" data-go="searchScreen">
+          <div class="icon">⌕</div>
+          <b>بحث</b>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. شاشة عملية التسليم -->
+    <section id="deliveryScreen" class="screen hidden">
+      <button class="back-btn" data-go="homeScreen">→ الرئيسية</button>
+      <h2>عملية تسليم سيارة</h2>
+      <form id="deliveryForm" class="panel">
+        <label>اسم السيارة
+          <input name="car_name" placeholder="مثال: هيونداي توسان">
+        </label>
+        <label>الموديل وسنة الصنع
+          <input name="car_model_year" placeholder="مثال: 2025">
+        </label>
+        <label>اسم العميل
+          <input name="customer_name">
+        </label>
+        <label>رقم هاتف العميل
+          <input name="customer_phone" inputmode="tel">
+        </label>
+        <label>تاريخ ووقت الخروج
+          <input name="pickup_datetime" type="datetime-local">
+        </label>
+        <label>مدة التأجير
+          <input name="rental_duration" placeholder="مثال: 3 أيام">
+        </label>
+        <label>تاريخ العودة المتوقع
+          <input name="expected_return_date" type="datetime-local">
+        </label>
+        <label>قراءة العداد عند الخروج
+          <input name="pickup_odometer" inputmode="numeric">
+        </label>
+
+        <div class="upload-box">
+          <label style="margin:0">فيديو لحالة السيارة والخدوش
+            <input name="pickup_video" type="file" accept="video/*">
+          </label>
+        </div>
+        <div class="upload-box">
+          <label style="margin:0">صور الخدوش والأضرار (يمكن اختيار أكثر من صورة)
+            <input name="damage_photos" type="file" accept="image/*" multiple>
+          </label>
+        </div>
+        <div class="upload-box">
+          <label style="margin:0">صورة رخصة السيارة
+            <input name="license_photo" type="file" accept="image/*">
+          </label>
+        </div>
+
+        <p class="hint">جميع الخانات اختيارية بالكامل.</p>
+        <button class="primary-btn" type="submit" id="saveDeliveryBtn">حفظ عملية التسليم</button>
+        <div id="deliveryMsg" class="message"></div>
+      </form>
+    </section>
+
+    <!-- 3. شاشة عملية الاستلام (قائمة العمليات غير المستلمة) -->
+    <section id="receiptScreen" class="screen hidden">
+      <button class="back-btn" data-go="homeScreen">→ الرئيسية</button>
+      <h2>عملية استلام</h2>
+      <div id="receiptList" class="records-list"></div>
+    </section>
+
+    <!-- 4. شاشة العمليات الحالية -->
+    <section id="activeScreen" class="screen hidden">
+      <button class="back-btn" data-go="homeScreen">→ الرئيسية</button>
+      <h2>العمليات الحالية</h2>
+      <div id="activeList" class="records-list"></div>
+    </section>
+
+    <!-- 5. شاشة البحث -->
+    <section id="searchScreen" class="screen hidden">
+      <button class="back-btn" data-go="homeScreen">→ الرئيسية</button>
+      <h2>بحث في العمليات</h2>
+      <div class="search-bar">
+        <input id="searchInput" type="search" placeholder="ابحث باسم السيارة أو العميل أو الهاتف...">
+        <select id="statusFilter">
+          <option value="all">كل الحالات (الحالية والمستلمة مؤقتًا)</option>
+          <option value="active">العمليات الحالية (لم تُستلم بعد)</option>
+          <option value="completed">العمليات المستلمة (محتفظ بها 7 أيام)</option>
+        </select>
+      </div>
+      <div id="searchList" class="records-list"></div>
+    </section>
+
+    <!-- 6. شاشة تفاصيل العملية -->
+    <section id="detailScreen" class="screen hidden">
+      <button class="back-btn" id="detailBackBtn">→ رجوع</button>
+      <div id="detailContent"></div>
+    </section>
+
+    <!-- 7. شاشة نموذج الاستلام وخيارات ما بعد الاستلام -->
+    <section id="finishScreen" class="screen hidden">
+      <button class="back-btn" data-go="receiptScreen">→ رجوع</button>
+      <div id="finishContent"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://nzolbionnmhaunclkxky.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-NB7qzy2Lpj2MT2Xm9lEaQ_stQfgKJi";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// دالة توحيد الحروف العربية لتجاهل الهمزات والتاء المربوطة والمسافات الزائدة
+function normalizeAr(str) {
+  return String(str || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .toLowerCase();
+}
+
+const STAFF_ACCOUNTS = [
+  { display: "محمد حسني", email: "mohamed@alfares.com", keys: ["محمد حسني", "محمد"] },
+  { display: "أحمد إبراهيم", email: "ahmed@alfares.com", keys: ["احمد ابراهيم", "احمد"] },
+  { display: "مؤمن أسامة", email: "momen@alfares.com", keys: ["مومن اسامه", "مؤمن اسامه", "مومن", "مؤمن"] },
+  { display: "محمود حمدي", email: "mahmoud@alfares.com", keys: ["محمود حمدي", "محمود"] }
+];
+
+function resolveStaffEmail(rawName) {
+  const clean = normalizeAr(rawName);
+  for (const staff of STAFF_ACCOUNTS) {
+    if (staff.keys.some(k => normalizeAr(k) === clean)) {
+      return staff;
+    }
+  }
+  return null;
+}
+
+function getStaffDisplayByEmail(email) {
+  const found = STAFF_ACCOUNTS.find(s => s.email === email);
+  return found ? found.display : "موظف";
+}
+
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let lastScreen = "homeScreen";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = v => {
+  if (!v) return "—";
+  const d = new Date(v);
+  return isNaN(d) ? esc(v) : d.toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+};
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+  if (id === "receiptScreen") loadOperations("active", "receiptList", true);
+  if (id === "activeScreen") loadOperations("active", "activeList", false);
+  if (id === "searchScreen") runSearch();
+}
+
+document.querySelectorAll("[data-go]").forEach(btn => {
+  btn.addEventListener("click", () => showScreen(btn.dataset.go));
+});
+
+// تسجيل الدخول
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginError").textContent = "";
+  const rawName = $("staffNameInput").value;
+  const password = $("passwordInput").value.trim();
+
+  const staff = resolveStaffEmail(rawName);
+  if (!staff) {
+    $("loginError").textContent = "اسم الموظف غير مسجل. اكتب الاسم الثنائي بشكل صحيح.";
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "جارٍ الدخول...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: staff.email,
+    password: password
+  });
+
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "دخول";
+
+  if (error) {
+    $("loginError").textContent = "كلمة المرور غير صحيحة.";
+    return;
+  }
+
+  currentUser = data.user;
+  startApp();
+});
+
+async function startApp() {
+  $("loginScreen").classList.add("hidden");
+  $("appScreen").classList.remove("hidden");
+  $("loggedUserLabel").textContent = getStaffDisplayByEmail(currentUser.email);
+  await cleanupExpiredRecords();
+  subscribeRealtime();
+  showScreen("homeScreen");
+}
+
+$("logoutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  $("appScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("passwordInput").value = "";
+});
+
+// التحديث الفوري بين الهواتف
+let realtimeSubscribed = false;
+function subscribeRealtime() {
+  if (realtimeSubscribed) return;
+  realtimeSubscribed = true;
+  db.channel("operations-live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "rental_operations" }, () => {
+      if (!$("receiptScreen").classList.contains("hidden")) loadOperations("active", "receiptList", true);
+      if (!$("activeScreen").classList.contains("hidden")) loadOperations("active", "activeList", false);
+      if (!$("searchScreen").classList.contains("hidden")) runSearch();
+    })
+    .subscribe();
+}
+
+// حفظ عملية تسليم جديدة
+$("deliveryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const fd = new FormData(form);
+  const msg = $("deliveryMsg");
+  const btn = $("saveDeliveryBtn");
+
+  btn.disabled = true;
+  btn.textContent = "جارٍ الرفع والحفظ...";
+  msg.textContent = "";
+
+  async function uploadSingleFile(file, folder) {
+    if (!(file instanceof File) || !file.size) return null;
+    const ext = (file.name.split(".").pop() || "bin").replace(/[^a-zA-Z0-9]/g, "");
+    const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await db.storage.from("car-media").upload(path, file, { upsert: false });
+    if (error) throw new Error("فشل رفع الملف: " + error.message);
+    return path;
+  }
+
+  try {
+    const videoPath = await uploadSingleFile(fd.get("pickup_video"), "videos");
+    const licensePath = await uploadSingleFile(fd.get("license_photo"), "licenses");
+
+    const damagePaths = [];
+    for (const file of fd.getAll("damage_photos")) {
+      const p = await uploadSingleFile(file, "damages");
+      if (p) damagePaths.push(p);
+    }
+
+    const row = {
+      status: "active",
+      car_name: fd.get("car_name")?.trim() || null,
+      car_model_year: fd.get("car_model_year")?.trim() || null,
+      customer_name: fd.get("customer_name")?.trim() || null,
+      customer_phone: fd.get("customer_phone")?.trim() || null,
+      pickup_datetime: fd.get("pickup_datetime") || null,
+      rental_duration: fd.get("rental_duration")?.trim() || null,
+      expected_return_date: fd.get("expected_return_date") || null,
+      pickup_odometer: fd.get("pickup_odometer")?.trim() || null,
+      pickup_video_path: videoPath,
+      pickup_damage_photos: damagePaths,
+      car_license_photo: licensePath,
+      created_by: currentUser.id
+    };
+
+    const { error } = await db.from("rental_operations").insert(row);
+    if (error) throw new Error(error.message);
+
+    form.reset();
+    msg.textContent = "تم حفظ عملية التسليم بنجاح ✓";
+    setTimeout(() => {
+      msg.textContent = "";
+      showScreen("homeScreen");
+    }, 900);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "حفظ عملية التسليم";
+  }
+});
+
+// عرض قوائم العمليات
+function renderRecordCard(r, isForReceipt) {
+  const title = [r.car_name, r.car_model_year].filter(Boolean).join(" - ") || "سيارة بدون اسم";
+  const sub = [r.customer_name || "بدون اسم عميل", r.customer_phone].filter(Boolean).join(" · ");
+  const badge = r.status === "active"
+    ? `<span class="badge badge-active">خارج المكتب</span>`
+    : `<span class="badge badge-completed">مستلمة (حفظ مؤقت)</span>`;
+
+  return `
+    <button class="record-card" data-id="${r.id}" data-receipt="${isForReceipt ? "1" : "0"}">
+      <div>
+        <b>${esc(title)}</b>
+        <small>${esc(sub)}</small>
+        <small>الخروج: ${fmtDate(r.pickup_datetime)}</small>
+        ${badge}
+      </div>
+      <span class="arrow">‹</span>
+    </button>
+  `;
+}
+
+async function loadOperations(status, containerId, isForReceipt) {
+  const box = $(containerId);
+  box.innerHTML = `<p class="dark-hint">جارٍ التحميل...</p>`;
+
+  const { data, error } = await db
+    .from("rental_operations")
+    .select("*")
+    .eq("status", status)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.innerHTML = `<p class="error">${esc(error.message)}</p>`;
+    return;
+  }
+
+  const rows = data || [];
+  if (!rows.length) {
+    box.innerHTML = `<p class="dark-hint">لا توجد عمليات حاليًا.</p>`;
+    return;
+  }
+
+  box.innerHTML = rows.map(r => renderRecordCard(r, isForReceipt)).join("");
+  box.querySelectorAll(".record-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      lastScreen = isForReceipt ? "receiptScreen" : "activeScreen";
+      if (btn.dataset.receipt === "1") {
+        openReceiptForm(btn.dataset.id);
+      } else {
+        openOperationDetails(btn.dataset.id);
+      }
+    });
+  });
+}
+
+// البحث
+$("searchInput").addEventListener("input", runSearch);
+$("statusFilter").addEventListener("change", runSearch);
+
+async function runSearch() {
+  const box = $("searchList");
+  const q = normalizeAr($("searchInput").value);
+  const filter = $("statusFilter").value;
+
+  let query = db.from("rental_operations").select("*").order("created_at", { ascending: false });
+  if (filter !== "all") query = query.eq("status", filter);
+
+  const { data, error } = await query;
+  if (error) {
+    box.innerHTML = `<p class="error">${esc(error.message)}</p>`;
+    return;
+  }
+
+  const filtered = (data || []).filter(r => {
+    if (!q) return true;
+    const hay = normalizeAr([r.car_name, r.car_model_year, r.customer_name, r.customer_phone].join(" "));
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<p class="dark-hint">لا توجد نتائج مطابقة.</p>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(r => renderRecordCard(r, false)).join("");
+  box.querySelectorAll(".record-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      lastScreen = "searchScreen";
+      openOperationDetails(btn.dataset.id);
+    });
+  });
+}
+
+// روابط مؤقتة للمرفقات الخاصة
+async function buildMediaLinks(r) {
+  const links = [];
+  if (r.pickup_video_path) {
+    const { data } = await db.storage.from("car-media").createSignedUrl(r.pickup_video_path, 3600);
+    if (data?.signedUrl) links.push(`<a class="media-link" href="${esc(data.signedUrl)}" target="_blank">▶ مشاهدة فيديو حالة السيارة</a>`);
+  }
+  if (Array.isArray(r.pickup_damage_photos)) {
+    for (let i = 0; i < r.pickup_damage_photos.length; i++) {
+      const { data } = await db.storage.from("car-media").createSignedUrl(r.pickup_damage_photos[i], 3600);
+      if (data?.signedUrl) links.push(`<a class="media-link" href="${esc(data.signedUrl)}" target="_blank">🖼 صورة الخدوش (${i + 1})</a>`);
+    }
+  }
+  if (r.car_license_photo) {
+    const { data } = await db.storage.from("car-media").createSignedUrl(r.car_license_photo, 3600);
+    if (data?.signedUrl) links.push(`<a class="media-link" href="${esc(data.signedUrl)}" target="_blank">🪪 صورة رخصة السيارة</a>`);
+  }
+  return links.length ? links.join("") : `<p class="hint">لا توجد مرفقات مسجلة.</p>`;
+}
+
+function kvBox(label, val) {
+  return `<div class="kv-item"><small>${label}</small><b>${esc(val || "—")}</b></div>`;
+}
+
+// تفاصيل العملية
+async function openOperationDetails(id) {
+  $("detailBackBtn").onclick = () => showScreen(lastScreen);
+  $("detailContent").innerHTML = `<p class="dark-hint">جارٍ تحميل التفاصيل...</p>`;
+  showScreen("detailScreen");
+
+  const { data: r, error } = await db.from("rental_operations").select("*").eq("id", id).single();
+  if (error) {
+    $("detailContent").innerHTML = `<p class="error">${esc(error.message)}</p>`;
+    return;
+  }
+
+  const mediaHtml = await buildMediaLinks(r);
+  const title = [r.car_name, r.car_model_year].filter(Boolean).join(" - ") || "تفاصيل العملية";
+
+  let returnSection = "";
+  if (r.status === "completed") {
+    returnSection = `
+      <div class="detail-card">
+        <h3 style="margin:0 0 10px">بيانات الاستلام</h3>
+        <div class="kv-grid">
+          ${kvBox("عداد العودة", r.return_odometer)}
+          ${kvBox("الموظف المستلم", r.receiving_employee)}
+          ${kvBox("تاريخ الاستلام", fmtDate(r.completed_at))}
+          ${kvBox("موعد الحذف التلقائي", fmtDate(r.delete_after))}
+        </div>
+        <div class="kv-item" style="margin-top:10px">
+          <small>مقارنة الخدوش والملاحظات</small>
+          <b>${esc(r.return_notes || "—")}</b>
+        </div>
+        <button class="danger-btn" id="detailDeleteBtn">حذف العملية نهائيًا الآن</button>
+      </div>
+    `;
+  }
+
+  const actionBtn = r.status === "active"
+    ? `<button class="primary-btn" id="startReceiptFromDetail">بدء عملية الاستلام</button>`
+    : "";
+
+  $("detailContent").innerHTML = `
+    <h2>${esc(title)}</h2>
+    <div class="detail-card">
+      <h3 style="margin:0 0 10px">بيانات التسليم الأصلية</h3>
+      <div class="kv-grid">
+        ${kvBox("اسم العميل", r.customer_name)}
+        ${kvBox("هاتف العميل", r.customer_phone)}
+        ${kvBox("وقت الخروج", fmtDate(r.pickup_datetime))}
+        ${kvBox("مدة التأجير", r.rental_duration)}
+        ${kvBox("العودة المتوقعة", fmtDate(r.expected_return_date))}
+        ${kvBox("عداد الخروج", r.pickup_odometer)}
+      </div>
+      <h3 style="margin:16px 0 6px">المرفقات</h3>
+      ${mediaHtml}
+    </div>
+    ${returnSection}
+    ${actionBtn}
+  `;
+
+  if ($("startReceiptFromDetail")) {
+    $("startReceiptFromDetail").onclick = () => openReceiptForm(r.id);
+  }
+  if ($("detailDeleteBtn")) {
+    $("detailDeleteBtn").onclick = () => permanentlyDeleteOperation(r.id);
+  }
+}
+
+// شاشة تنفيذ الاستلام
+async function openReceiptForm(id) {
+  $("finishContent").innerHTML = `<p class="dark-hint">جارٍ تحميل بيانات السيارة...</p>`;
+  showScreen("finishScreen");
+
+  const { data: r, error } = await db.from("rental_operations").select("*").eq("id", id).single();
+  if (error) {
+    $("finishContent").innerHTML = `<p class="error">${esc(error.message)}</p>`;
+    return;
+  }
+
+  const mediaHtml = await buildMediaLinks(r);
+  const title = [r.car_name, r.car_model_year].filter(Boolean).join(" - ") || "استلام سيارة";
+  const defaultStaff = getStaffDisplayByEmail(currentUser.email);
+
+  $("finishContent").innerHTML = `
+    <h2>استلام: ${esc(title)}</h2>
+    <div class="detail-card">
+      <h3 style="margin:0 0 10px">بيانات التسليم للمقارنة</h3>
+      <div class="kv-grid">
+        ${kvBox("العميل", r.customer_name)}
+        ${kvBox("الهاتف", r.customer_phone)}
+        ${kvBox("عداد الخروج", r.pickup_odometer)}
+        ${kvBox("مدة التأجير", r.rental_duration)}
+      </div>
+      <div style="margin-top:10px">${mediaHtml}</div>
+    </div>
+
+    <form id="receiptSubmitForm" class="panel">
+      <label>قراءة العداد عند العودة (اختياري)
+        <input name="return_odometer" inputmode="numeric">
+      </label>
+      <label>مقارنة الخدوش والأضرار والملاحظات (اختياري)
+        <textarea name="return_notes" rows="3" placeholder="اكتب أي ملاحظات أو مقارنة للخدوش..."></textarea>
+      </label>
+      <label>اسم الموظف المستلم (اختياري)
+        <input name="receiving_employee" value="${esc(defaultStaff)}">
+      </label>
+      <button class="primary-btn" type="submit" id="confirmReceiptBtn">تأكيد الاستلام</button>
+    </form>
+  `;
+
+  $("receiptSubmitForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const btn = $("confirmReceiptBtn");
+    btn.disabled = true;
+    btn.textContent = "جارٍ التأكيد...";
+
+    const { error: upErr } = await db
+      .from("rental_operations")
+      .update({
+        status: "completed",
+        return_odometer: fd.get("return_odometer")?.trim() || null,
+        return_notes: fd.get("return_notes")?.trim() || null,
+        receiving_employee: fd.get("receiving_employee")?.trim() || null,
+        completed_at: new Date().toISOString()
+      })
+      .eq("id", r.id);
+
+    if (upErr) {
+      alert(upErr.message);
+      btn.disabled = false;
+      btn.textContent = "تأكيد الاستلام";
+      return;
+    }
+
+    showPostReceiptOptions(r.id);
+  });
+}
+
+// خيارات ما بعد الاستلام
+function showPostReceiptOptions(id) {
+  $("finishContent").innerHTML = `
+    <h2>تم تأكيد الاستلام ✓</h2>
+
+    <div class="detail-card">
+      <h3 style="margin:0 0 6px">1. حذف العملية نهائيًا من الموقع</h3>
+      <p class="hint" style="margin:0 0 10px">يتم مسح بيانات العملية وجميع الصور والفيديو من الخادم فورًا وبشكل نهائي لا يمكن التراجع عنه.</p>
+      <button class="danger-btn" id="optDeleteNow">حذف نهائي الآن</button>
+    </div>
+
+    <div class="detail-card">
+      <h3 style="margin:0 0 6px">2. الاحتفاظ بها مؤقتًا لمدة 7 أيام</h3>
+      <p class="hint" style="margin:0 0 10px">تبقى العملية متاحة في قسم البحث لمدة 7 أيام ثم تُحذف تلقائيًا عند فتح أي موظف للموقع بعد انتهاء المدة (الحذف التلقائي في الخلفية بدون فتح الموقع يتطلب تفعيل مهمة مجدولة في Supabase).</p>
+      <button class="secondary-btn" id="optKeep7Days">احتفاظ مؤقت لمدة 7 أيام</button>
+    </div>
+  `;
+
+  $("optDeleteNow").onclick = () => permanentlyDeleteOperation(id);
+  $("optKeep7Days").onclick = async () => {
+    const deleteAfter = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { error } = await db
+      .from("rental_operations")
+      .update({ delete_after: deleteAfter })
+      .eq("id", id);
+
+    if (error) return alert(error.message);
+    alert("تم حفظ العملية مؤقتًا لمدة 7 أيام.");
+    showScreen("homeScreen");
+  };
+}
+
+// الحذف النهائي للعملية ومرفقاتها
+async function permanentlyDeleteOperation(id) {
+  if (!confirm("تأكيد الحذف النهائي للعملية وجميع صورها وفيديوهاتها؟")) return;
+
+  const { data: r, error } = await db
+    .from("rental_operations")
+    .select("pickup_video_path, pickup_damage_photos, car_license_photo")
+    .eq("id", id)
+    .single();
+
+  if (error) return alert(error.message);
+
+  const paths = [];
+  if (r.pickup_video_path) paths.push(r.pickup_video_path);
+  if (r.car_license_photo) paths.push(r.car_license_photo);
+  if (Array.isArray(r.pickup_damage_photos)) paths.push(...r.pickup_damage_photos);
+
+  if (paths.length) {
+    await db.storage.from("car-media").remove(paths);
+  }
+
+  const { error: delErr } = await db.from("rental_operations").delete().eq("id", id);
+  if (delErr) return alert(delErr.message);
+
+  alert("تم حذف العملية ومرفقاتها نهائيًا.");
+  showScreen("homeScreen");
+}
+
+// تنظيف العمليات المنتهية الصلاحية (أكثر من 7 أيام)
+async function cleanupExpiredRecords() {
+  const nowIso = new Date().toISOString();
+  const { data } = await db
+    .from("rental_operations")
+    .select("id, pickup_video_path, pickup_damage_photos, car_license_photo")
+    .eq("status", "completed")
+    .lte("delete_after", nowIso);
+
+  for (const r of data || []) {
+    const paths = [];
+    if (r.pickup_video_path) paths.push(r.pickup_video_path);
+    if (r.car_license_photo) paths.push(r.car_license_photo);
+    if (Array.isArray(r.pickup_damage_photos)) paths.push(...r.pickup_damage_photos);
+    if (paths.length) await db.storage.from("car-media").remove(paths);
+    await db.from("rental_operations").delete().eq("id", r.id);
+  }
+}
+
+// استعادة الجلسة عند فتح الصفحة
+(async () => {
+  const { data } = await db.auth.getSession();
+  if (data?.session?.user) {
+    currentUser = data.session.user;
+    await startApp();
+  }
+})();
+</script>
+</body>
+</html>
